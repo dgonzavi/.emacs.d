@@ -54,7 +54,7 @@ My setup of Emacs
   ;; set some explicit priorities to avoid jcs taking precedence
   (setq package-archive-priorities '(("melpa"    . 5)
                                      ("jcs-elpa" . 0)))
-  
+
   (package-initialize)
 
   ;; only refresh package contents if we havent downloaded it yet
@@ -96,7 +96,7 @@ My setup of Emacs
   ;; Switched from tabs to spaces for indentation
   ;; also set the indentation level to 4
   (setq-default indent-tabs-mode nil)
-  (setq-default tab-with 4)
+  (setq-default tab-width 4)
 
 
   ;; Don't autosave
@@ -105,11 +105,13 @@ My setup of Emacs
   ;; Recentf file list need to contain WAAAY more history. Useful for Helm-mini
   (setq recentf-max-saved-items 100)
 
+  ;; GUI and console related setting
+  (menu-bar-mode -1)
+
   ;; GUI related settings
   (if (display-graphic-p)
       (progn
         ;; remove annoying ui elements
-        (menu-bar-mode -1)
         (tool-bar-mode -1)
         (scroll-bar-mode -1)))
   ;; Disable C-z sleep/suspend key
@@ -193,7 +195,7 @@ It is nice to open images in Emacs. Make ImageMagick or similar convert images t
 
 
 *** PATH variable from shell
-I use =exec-path-from-shell= to get the PATH environment variable from a non-interactive shell, which is zsh on all (or most of?) my machines. Non-interactive means that the shell is quicker to start, which means that it won't slow down Emacs too much. That also implies that I have to define the environment variables in =.zprofile= instead of =.zshrc=. Worth it due to interactive shell (i.e, argument =-i= to shell) making Emacs startup times sloooow. 
+I use =exec-path-from-shell= to get the PATH environment variable from a non-interactive shell, which is zsh on all (or most of?) my machines. Non-interactive means that the shell is quicker to start, which means that it won't slow down Emacs too much. That also implies that I have to define the environment variables in =.zprofile= instead of =.zshrc=. Worth it due to interactive shell (i.e, argument =-i= to shell) making Emacs startup times sloooow.
 
 #+BEGIN_SRC emacs-lisp
   (use-package exec-path-from-shell
@@ -219,7 +221,7 @@ Sometimes I forget a hotkey-sequence I don't use that often, or a better case ju
 
 
 *** helm
-I use helm because i prefer it to ido or alternatives. It is simple to use, has a great UI, and to me it makes Emacs even more powerful as both a text editor and window manager (to switch windows). It will install after projectile (which makes project handling a breeze), which is found with the git and project handling setup [[*git and project handling]]. Here I simply activate it, make the search less rigid (not just beginning of strings, but anywhere in them), remove certain buffers from the buffer list and activate some key bindings globally to do various operations. 
+I use helm because i prefer it to ido or alternatives. It is simple to use, has a great UI, and to me it makes Emacs even more powerful as both a text editor and window manager (to switch windows). It will install after projectile (which makes project handling a breeze), which is found with the git and project handling setup [[*git and project handling]]. Here I simply activate it, make the search less rigid (not just beginning of strings, but anywhere in them), remove certain buffers from the buffer list and activate some key bindings globally to do various operations.
 
 #+BEGIN_SRC emacs-lisp
   (use-package helm
@@ -237,7 +239,7 @@ I use helm because i prefer it to ido or alternatives. It is simple to use, has 
     (helm-M-x-fuzzy-match t)
     (projectile-completion-system 'helm)
     (helm-split-window-in-side-p t)
-  
+
     :bind
     (("M-x" . helm-M-x)
      ("C-x C-f" . helm-find-files)
@@ -286,27 +288,28 @@ For years I held off on pdf-tools, and I have to say I regret it! I imagined PDF
 *** fonts
 #+BEGIN_SRC emacs-lisp
   ;; Main font (Nerd Fonts)
-  (set-face-attribute 'default nil
-                      :font "JetBrainsMonoNL Nerd Font Mono"
-                      :height 130)
+  (when (display-graphic-p)
+    (set-face-attribute 'default nil
+		      :font "JetBrainsMonoNL Nerd Font Mono"
+		      :height 130)
 
   ;; Symbols fallback (ICONS)
   (set-fontset-font t 'unicode
-                    (font-spec :family "JetBrainsMonoNL Nerd Font Mono")
-                    nil 'append)
+		    (font-spec :family "JetBrainsMonoNL Nerd Font Mono")
+		    nil 'append)
 
   (set-fontset-font t 'symbol
-                    (font-spec :family "JetBrainsMonoNL Nerd Font Mono")
-                    nil 'append)
+		    (font-spec :family "JetBrainsMonoNL Nerd Font Mono")
+		    nil 'append))
 #+END_SRC
 
 
 *** dashboard
 Emacs is always open at my machine, so I really enjoy a friendly startup screen :) dashboard provides what I want with projects (from projectiles list), recently edited files and latest news from Hackernews. To make the experience even better I also install all-the-icons to get pretty icons.
-*NOTE:* At first run, you should run =M-x all-the-icons-install-fonts= to get the fonts needed for the icons to show properly. 
+*NOTE:* At first run, you should run =M-x all-the-icons-install-fonts= to get the fonts needed for the icons to show properly.
 
 #+BEGIN_SRC emacs-lisp
-  ;; Getting pretty icons 
+  ;; Getting pretty icons
   (use-package all-the-icons)
 
   (use-package dashboard
@@ -341,7 +344,7 @@ Emacs is always open at my machine, so I really enjoy a friendly startup screen 
 
 
 *** themes and ui
-To make Emacs better looking, I use the leuven-theme. This theme improves org-mode readability and makes Emacs blue and pretty in general :) I used to use doom-themes, moe-themes and so on with a simple theme switcher function, but I mostly just use leuven so I decided to remove them. The modeline is made prettier and more modern with doom modeline to get a beautiful powerline :) 
+To make Emacs better looking, I use the leuven-theme. This theme improves org-mode readability and makes Emacs blue and pretty in general :) I used to use doom-themes, moe-themes and so on with a simple theme switcher function, but I mostly just use leuven so I decided to remove them. The modeline is made prettier and more modern with doom modeline to get a beautiful powerline :)
 
 #+BEGIN_SRC emacs-lisp
   (use-package solarized-theme)
@@ -403,7 +406,7 @@ Recently I also started using tabs with the centaur-tabs package:
 
 *** Documentation viewers
 
-man-pages are good, but sometimes I need a shorter version For that, tldr is great! 
+man-pages are good, but sometimes I need a shorter version For that, tldr is great!
 #+BEGIN_SRC emacs-lisp
   (use-package tldr)
 #+END_SRC
@@ -416,11 +419,11 @@ devdocs are also pretty handy to have, especially pre-downloaded entries I can r
 
 Usage:
 - devdocs-peruse opens a specific documentation (e.g, kotlin-1.9, rust book, Spring Boot etc.)
-- devdocs-lookup lets me see a list of the topics in that specific doc. 
- 
+- devdocs-lookup lets me see a list of the topics in that specific doc.
+
 
 *** casual suite
-Casual suite provides more intuitive keyboard driven operations to various modes, powered by transient (which means nice helper UIs with hints like Magit!). Some examples include image-mode, Makefiles etc. 
+Casual suite provides more intuitive keyboard driven operations to various modes, powered by transient (which means nice helper UIs with hints like Magit!). Some examples include image-mode, Makefiles etc.
 
 #+BEGIN_SRC emacs-lisp
   (use-package casual)
@@ -434,7 +437,7 @@ Casual suite provides more intuitive keyboard driven operations to various modes
     :after casual
     :config
     (require 'casual-image)
-  
+
     :hook
     (image-mode . casual-image-tmenu)
 
@@ -454,7 +457,7 @@ Casual suite provides more intuitive keyboard driven operations to various modes
 
 
 *** try
-Sometimes I like to try packages without having them as a permanent part of my Emacs setup. try does exactly that, where the packages are gone after Emacs is closed. 
+Sometimes I like to try packages without having them as a permanent part of my Emacs setup. try does exactly that, where the packages are gone after Emacs is closed.
 
 #+BEGIN_SRC emacs-lisp
   (use-package try)
@@ -493,7 +496,7 @@ Rainbow mode
 #+END_SRC
 
 
-focus mode!!! Grays out the rest of the buffer, and only highlights the given function we are in. 
+focus mode!!! Grays out the rest of the buffer, and only highlights the given function we are in.
 #+BEGIN_SRC emacs-lisp
   (use-package focus)
 #+END_SRC
@@ -503,7 +506,7 @@ Yasnippet makes boiler plate and other code snippets much faster to write with s
 #+BEGIN_SRC emacs-lisp
   (use-package yasnippet
     :demand t
-  
+
     :config
     (yas-reload-all)
 
@@ -512,7 +515,7 @@ Yasnippet makes boiler plate and other code snippets much faster to write with s
 
 
   ;; install useful snippets
-  ;; Thought I already had installed these, must have been an older setup I had :P Years pass by so fast 
+  ;; Thought I already had installed these, must have been an older setup I had :P Years pass by so fast
   (use-package yasnippet-snippets
     :after yasnippet)
 #+END_SRC
@@ -532,7 +535,7 @@ Sometimes we want to edit multiple places in the file at the same time. Most of 
 Paredit makes paranthesis handling a breeze in Lisp-languages :) Only setting I really need is to make it possible to select something and delete the selection (including the paranthesis).
   #+BEGIN_SRC emacs-lisp
     (use-package paredit
-      :config 
+      :config
       ;; making paredit work with delete-selection-mode
       ;; found on the excellent place called what the emacs d.
       (put 'paredit-forward-delete 'delete-selection 'supersede)
@@ -588,14 +591,14 @@ Acivate spell checking for some relevant modes, set some preferred languages and
     (add-hook flyspellmodes 'turn-on-flyspell))
 
   ;; strings in code
-  (add-hook 'prog-mode          
+  (add-hook 'prog-mode
             'flyspell-prog-mode)
 
-  ;; sets american english as defult 
+  ;; sets american english as defult
   (setq ispell-dictionary "en_US"
         ispell-program-name "aspell")
 
-  ;; let us cycle american english (best written english) and spanish 
+  ;; let us cycle american english (best written english) and spanish
   (defun themkat/change-dictionary ()
     (interactive)
     (ispell-change-dictionary (if (string-equal ispell-current-dictionary "en_US")
@@ -615,7 +618,7 @@ Acivate spell checking for some relevant modes, set some preferred languages and
 
 
 *** Completion general
-company (COMPLete ANY) provides base functionality for completions (ui elements, searching for candidates etc). For many modes, company is sufficient, but for some languages it can be great to use with something like lsp-mode to provide more advanced completion (like for Java and Kotlin). 
+company (COMPLete ANY) provides base functionality for completions (ui elements, searching for candidates etc). For many modes, company is sufficient, but for some languages it can be great to use with something like lsp-mode to provide more advanced completion (like for Java and Kotlin).
 
 
 #+BEGIN_SRC emacs-lisp
@@ -633,7 +636,7 @@ company (COMPLete ANY) provides base functionality for completions (ui elements,
 
     :bind
     ;; trigger company to see a list of choices even when nothing is typed. maybe it quit because we clicked something. or maybe we dont know what to type yet :P
-    ;; CTRL-ENTER. Because C-RET does not work. 
+    ;; CTRL-ENTER. Because C-RET does not work.
     ([(control return)] . company-complete))
 
 
@@ -663,7 +666,7 @@ company (COMPLete ANY) provides base functionality for completions (ui elements,
 
 *** IDE functionality - general
 *LSP = Language Server Protocol*
-lsp-mode uses LSP servers to provides IDE functionality like code completion (intellisense like using company-capf), navigation (jump to symbol), refactoring functionality and so on. lsp-ui is used to get prettier boxes and more info visible in an easy way (like javadoc). Currently dap-mode is added because I play a bit with it, and my first impressions are great so far (for the few times I use a debugger, I know I'm weird for not needing it much at all). 
+lsp-mode uses LSP servers to provides IDE functionality like code completion (intellisense like using company-capf), navigation (jump to symbol), refactoring functionality and so on. lsp-ui is used to get prettier boxes and more info visible in an easy way (like javadoc). Currently dap-mode is added because I play a bit with it, and my first impressions are great so far (for the few times I use a debugger, I know I'm weird for not needing it much at all).
 
 #+BEGIN_SRC emacs-lisp
   (use-package lsp-mode
@@ -742,8 +745,49 @@ Apheleia automatically formats source code buffers using external formatters whe
 #+END_SRC
 
 
+Tree-sitter
+#+BEGIN_SRC emacs-lisp
+  (require 'treesit)
+
+  ;; Tree-sitter grammars sources
+  (setq treesit-language-source-alist
+        '((kotlin . ("https://github.com/fwcd/tree-sitter-kotlin"))
+          (c      . ("https://github.com/tree-sitter/tree-sitter-c" "v0.20.8"))
+          (cpp    . ("https://github.com/tree-sitter/tree-sitter-cpp" "v0.20.5"))
+          (java   . ("https://github.com/tree-sitter/tree-sitter-java"))))
+
+  ;; Install pending grammars
+  (dolist (element treesit-language-source-alist)
+    (let ((lang (car element)))
+      (unless (treesit-language-available-p lang)
+        (treesit-install-language-grammar lang))))
+
+  ;; Kotlin
+  (use-package kotlin-ts-mode
+    :ensure t
+    :mode ("\\.kts?\\'" . kotlin-ts-mode))
+
+  ;; C and C++
+  (add-to-list 'major-mode-remap-alist '(c-mode . c-ts-mode))
+  (add-to-list 'major-mode-remap-alist '(c++-mode . c++-ts-mode))
+  (add-to-list 'major-mode-remap-alist '(c-or-c++-mode . c-or-c++-ts-mode))
+
+  ;; Java
+  (add-to-list 'major-mode-remap-alist '(java-mode . java-ts-mode))
+#+END_SRC
+
+
+Edit-server
+#+BEGIN_SRC emacs-lisp
+  (use-package edit-server
+    :ensure t
+    :config
+    (edit-server-start))
+#+END_SRC
+
+
 *** Programming-, scripting-, markup-languages and so on
-Some languages work great out of the box, some require a little tweaking. 
+Some languages work great out of the box, some require a little tweaking.
 
 
 **** C
@@ -757,11 +801,17 @@ C does not really need much auto completion, but it can be great to have it for 
     :ensure nil
     :custom
     (c-basic-offset 4)
+    :config
+    (setq-default c-ts-mode-indent-offset 4)
     :hook
     ((c-mode . lsp)
-     (c-mode . yas-minor-mode)
      (c++-mode . lsp)
-     (c++-mode . yas-minor-mode)))
+     (c-ts-mode . lsp)
+     (c++-ts-mode . lsp)
+     (c-mode . yas-minor-mode)
+     (c++-mode . yas-minor-mode)
+     (c-ts-mode . yas-minor-mode)
+     (c++-ts-mode . yas-minor-mode)))
 #+END_SRC
 
 Some projects also use CMake as a build system in the C and C++ world. Handy to have CMake syntax highlighting available:
@@ -778,18 +828,28 @@ Java IDE-like functionality in Emacs. When we run this mode for the first time, 
 #+BEGIN_SRC emacs-lisp
   (use-package lsp-java
     :hook
-    (java-mode . lsp)
+    ((java-mode . lsp)
+     (java-ts-mode . lsp)))
 
-    :bind
-    (:map java-mode-map
-          ("M-RET" . lsp-java-organize-imports)))
+  ;; Keybindings for java-mode
+  (with-eval-after-load 'cc-mode
+    (keymap-set java-mode-map
+                "M-RET"
+                #'lsp-java-organize-imports))
 
+  ;; Keybindings for java-ts-mode
+  (with-eval-after-load 'java-ts-mode
+    (when (boundp 'java-ts-mode-map)
+      (keymap-set java-ts-mode-map
+                  "M-RET"
+                  #'lsp-java-organize-imports)))
 
   ;; Java snippets for yasnippet. Found them very useful so far
   (use-package java-snippets
     :after yasnippet
     :hook
-    (java-mode . yas-minor-mode))
+    ((java-mode . yas-minor-mode)
+     (java-ts-mode . yas-minor-mode)))
 
   ;; JDTLS path
   (setq lsp-java-server-install-dir "~/bin/jdtls")
@@ -818,7 +878,9 @@ lsp-mode works out of the box with Kotlin mode as long as [[https://github.com/f
     (setq lsp-kotlin-debug-adapter-path (or (executable-find "kotlin-debug-adapter") ""))
     (themkat/kotlin-register-debug-templates)
     :hook ((kotlin-mode . lsp)
-           (kotlin-mode . yas-minor-mode)))
+           (kotlin-mode . yas-minor-mode)
+           (kotlin-ts-mode . yas-minor-mode)
+           (kotlin-ts-mode . yas-minor-mode)))
 #+END_SRC
 
 I have written briefly on my blog about Kotlin in Emacs. [[https://themkat.net/2021/11/03/kotlin_in_emacs.html][Article 1]] and [[https://themkat.net/2022/09/24/kotlin_in_emacs_redux.html][Article 2]]. They contain some minor tips and tricks, as well as other links that might prove useful.
@@ -906,7 +968,7 @@ This is almost a reason to use Emacs by itself! Magit is the best way to experie
 
 
 *** Sidebar tree navigation
-It can sometimes be convenient to view the current project, or just a file system in general, as a tree structure much like many bigger IDEs does in a side bar. 
+It can sometimes be convenient to view the current project, or just a file system in general, as a tree structure much like many bigger IDEs does in a side bar.
 
 #+BEGIN_SRC emacs-lisp
   (use-package treemacs
@@ -923,7 +985,7 @@ It can sometimes be convenient to view the current project, or just a file syste
 
 
 *** Better terminals
-While term.el and shell are good enough for some use cases, they do not work well with interactive terminal processes. For Rust, it might be useful to have a terminal buffer with bacon in it, or a Quarkus dev session for a Quarkus project in Java/Kotlin. Also allows us to use standard Emacs keybindings to navigate buffers like =C-x b= (helm mini in my setup), which term.el does not support. 
+While term.el and shell are good enough for some use cases, they do not work well with interactive terminal processes. For Rust, it might be useful to have a terminal buffer with bacon in it, or a Quarkus dev session for a Quarkus project in Java/Kotlin. Also allows us to use standard Emacs keybindings to navigate buffers like =C-x b= (helm mini in my setup), which term.el does not support.
 
 #+BEGIN_SRC emacs-lisp
   ;; Does not work on Windows, but we can just avoid compiling dependencies and using it
@@ -1000,7 +1062,7 @@ org mode (maybe move the intro from above?)
 #+END_SRC
 
 
-Olivetti to improve readability. Olivetti centers the entire buffer like a sheet of paper and truncates the content. This helps my eyes when writing things that are more natural flowing text (articles, books, other org mode stuff). 
+Olivetti to improve readability. Olivetti centers the entire buffer like a sheet of paper and truncates the content. This helps my eyes when writing things that are more natural flowing text (articles, books, other org mode stuff).
 #+BEGIN_SRC emacs-lisp :tangle (if (display-graphic-p) "yes" "no")
   (use-package olivetti
     :if window-system
