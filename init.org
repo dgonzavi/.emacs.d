@@ -37,6 +37,9 @@ My setup of Emacs
     - [[#sidebar-tree-navigation][Sidebar tree navigation]]
     - [[#better-terminals][Better terminals]]
     - [[#writing-booksorg-mode-etc][Writing (books/org-mode etc.)]]
+  - [[#custom][Custom]]
+    - [[#programming][Programming]]
+      - [[#c-1][C]]
 
 ** Basic setup
 
@@ -291,7 +294,7 @@ For years I held off on pdf-tools, and I have to say I regret it! I imagined PDF
   (when (display-graphic-p)
     (set-face-attribute 'default nil
 		      :font "JetBrainsMonoNL Nerd Font Mono"
-		      :height 130)
+		      :height 130))
 
   ;; Symbols fallback (ICONS)
   (set-fontset-font t 'unicode
@@ -300,7 +303,7 @@ For years I held off on pdf-tools, and I have to say I regret it! I imagined PDF
 
   (set-fontset-font t 'symbol
 		    (font-spec :family "JetBrainsMonoNL Nerd Font Mono")
-		    nil 'append))
+		    nil 'append)
 #+END_SRC
 
 
@@ -592,7 +595,7 @@ Acivate spell checking for some relevant modes, set some preferred languages and
 
   ;; strings in code
   (add-hook 'prog-mode
-            'flyspell-prog-mode)
+            #'flyspell-prog-mode)
 
   ;; sets american english as defult
   (setq ispell-dictionary "en_US"
@@ -670,6 +673,7 @@ lsp-mode uses LSP servers to provides IDE functionality like code completion (in
 
 #+BEGIN_SRC emacs-lisp
   (use-package lsp-mode
+    :ensure t
     :bind
     (:map lsp-mode-map ("M-RET" . lsp-execute-code-action))
 
@@ -677,10 +681,15 @@ lsp-mode uses LSP servers to provides IDE functionality like code completion (in
     ;; https://github.com/emacs-lsp/lsp-mode/issues/4087
     :hook
     (lsp-after-apply-edits . save-buffer)
+    ((c++-mode c++-ts-mode) . lsp-deferred)
 
     ;; Some language servers are slow. wait a big longer for reply
     :custom
-    (lsp-response-timeout 20))
+    (lsp-response-timeout 20)
+    (lsp-clients-clangd-args
+     '("--background-index"
+       "--clang-tidy"
+       "--completion-style=detailed")))
 
     ;; helper boxes and other nice functionality (like javadoc for java)
     (defun lsp-ui-show-doc-helper ()
@@ -739,9 +748,21 @@ I also find it useful to be able to see cognitive complexity metrics while codin
 Apheleia automatically formats source code buffers using external formatters whenever you save or edit files.
 #+BEGIN_SRC emacs-lisp
   (use-package apheleia
-    :ensure t
-    :config
-    (apheleia-global-mode +1))
+    :commands apheleia-format-buffer)
+
+  ;; Use clang-format for C and C++
+  (with-eval-after-load 'apheleia
+    (dolist (mode '(c-mode
+                    c++-mode
+                    c-ts-mode
+                    c++-ts-mode))
+      (setf (alist-get mode apheleia-mode-alist)
+            'clang-format)))
+
+  ;; Manual formatting shortcut
+  (global-set-key (kbd "C-c f")
+                  #'apheleia-format-buffer)
+
 #+END_SRC
 
 
@@ -796,22 +817,27 @@ C does not really need much auto completion, but it can be great to have it for 
 *Prerequisites:* To get all include paths and settings for a project correct, one should create a =compile_commands.json= file that clangd will read. I use [[https://github.com/nickdiego/compiledb][CompileDB]] to generate this file, as it seems to generate a useful file even for projects where tools like Bear have problems. For CMake projects (ugh), one simply adds =-DCMAKE_EXPORT_COMPILE_COMMANDS=YES= to the cmake command.
 
 #+BEGIN_SRC emacs-lisp
-  ;; configure built in here with ensure nil
+  ;; C and C++ configuration
   (use-package cc-mode
     :ensure nil
+
     :custom
+    ;; Traditional cc-mode indentation
     (c-basic-offset 4)
-    :config
-    (setq-default c-ts-mode-indent-offset 4)
-    :hook
-    ((c-mode . lsp)
-     (c++-mode . lsp)
-     (c-ts-mode . lsp)
-     (c++-ts-mode . lsp)
-     (c-mode . yas-minor-mode)
-     (c++-mode . yas-minor-mode)
-     (c-ts-mode . yas-minor-mode)
-     (c++-ts-mode . yas-minor-mode)))
+
+    ;; K&R coding style for C
+    (c-default-style
+     '((c-mode . "k&r")
+       (c++-mode . "stroustrup")
+       (other . "gnu"))))
+
+  ;; Tree-sitter indentation
+  (setq-default c-ts-mode-style 'k&r
+                c-ts-mode-indent-offset 4)
+
+  ;; Use Tree-sitter modes when available
+  (add-to-list 'major-mode-remap-alist '(c-mode . c-ts-mode))
+  (add-to-list 'major-mode-remap-alist '(c++-mode . c++-ts-mode))
 #+END_SRC
 
 Some projects also use CMake as a build system in the C and C++ world. Handy to have CMake syntax highlighting available:
@@ -821,6 +847,13 @@ Some projects also use CMake as a build system in the C and C++ world. Handy to 
 #+END_SRC
 (just activate lsp using M-x in a CMake buffer after this to get completion etc.! Requires installation of [[https://emacs-lsp.github.io/lsp-mode/page/lsp-cmake/][cmake-language-server]])
 
+Snippets
+#+BEGIN_SRC emacs-lisp
+  (add-hook 'c-ts-mode-hook #'yas-minor-mode)
+  (add-hook 'c++-ts-mode-hook #'yas-minor-mode)
+  (add-hook 'c-mode-hook #'yas-minor-mode)
+  (add-hook 'c++-mode-hook #'yas-minor-mode)
+#+END_SRC
 
 **** Java
 Java IDE-like functionality in Emacs. When we run this mode for the first time, the lsp server will be downloaded automatically. Works like a charm!
@@ -879,7 +912,7 @@ lsp-mode works out of the box with Kotlin mode as long as [[https://github.com/f
     (themkat/kotlin-register-debug-templates)
     :hook ((kotlin-mode . lsp)
            (kotlin-mode . yas-minor-mode)
-           (kotlin-ts-mode . yas-minor-mode)
+           (kotlin-ts-mode . lsp)
            (kotlin-ts-mode . yas-minor-mode)))
 #+END_SRC
 
@@ -897,9 +930,6 @@ I use apheleia with ktlint to format after saved
 
     (setf (alist-get 'kotlin-mode apheleia-mode-alist)
           'ktlint))
-
-  (global-set-key (kbd "C-c f")
-                #'apheleia-format-buffer)
 #+END_SRC
 
 
@@ -1111,4 +1141,48 @@ I recently started experimenting with =org-present= again. I've tried several pr
                                 (org-present-small)
                                 (org-present-read-write)
                                 (org-present-show-cursor)))))
+#+END_SRC
+
+** Custom
+
+*** Programming
+
+**** C
+
+#+BEGIN_SRC emacs-lisp
+  (defun hcoati/compile-project ()
+    "Compile the current project using Make."
+    (interactive)
+    (let ((default-directory
+           (or (and (project-current)
+                    (project-root (project-current)))
+               default-directory)))
+      (compile "make -k")))
+
+
+  (defun hcoati/compile-current-c-file ()
+    "Compile the current C file using the project Makefile."
+    (interactive)
+    (unless buffer-file-name
+      (user-error "Current buffer is not visiting a file"))
+
+    (let* ((project-root
+            (locate-dominating-file buffer-file-name "Makefile"))
+           (default-directory
+            (or project-root
+                (user-error "No Makefile found")))
+
+           (relative-file
+            (file-relative-name buffer-file-name default-directory)))
+    (compile
+     (format "make SRC=%s"
+             (shell-quote-argument relative-file)))))
+
+
+  (global-set-key (kbd "C-c c")
+                  #'hcoati/compile-current-c-file)
+
+  (global-set-key (kbd "C-c p")
+                #'hcoati/compile-project)
+
 #+END_SRC
